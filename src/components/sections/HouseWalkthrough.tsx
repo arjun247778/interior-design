@@ -27,6 +27,7 @@ interface ChapterData {
   materials: string[];
   image: string;
   alt: string;
+  origin: string;
   depthLabel: string;
   ctaLabel: string;
   ctaHref: string;
@@ -34,7 +35,7 @@ interface ChapterData {
 
 const CHAPTERS: ChapterData[] = siteConfig.walkthrough.chapters;
 const TOTAL = CHAPTERS.length;
-const STEP = 1 / (TOTAL - 1); // 0.2 for 6 chapters
+const STEP = 1 / (TOTAL - 1); // ~0.1667 for 7 continuous frames
 
 function RoomLayer({
   chapter,
@@ -49,12 +50,17 @@ function RoomLayer({
   const isFirst = index === 0;
   const isLast = index === TOTAL - 1;
 
-  // Seamless overlapping opacity windows — zero black gaps between rooms
+  // Wide seamless cross-dissolves so consecutive linked frames blend like a continuous dolly take
   const opacityInput = isFirst
-    ? [0, 0.11, 0.22]
+    ? [0, STEP * 0.35, STEP * 1.05]
     : isLast
-      ? [center - 0.17, center - 0.05, 1]
-      : [center - 0.17, center - 0.05, center + 0.08, center + 0.21];
+      ? [center - STEP * 0.92, center - STEP * 0.18, 1]
+      : [
+          center - STEP * 0.92,
+          center - STEP * 0.18,
+          center + STEP * 0.35,
+          center + STEP * 1.05,
+        ];
 
   const opacityOutput = isFirst
     ? [1, 1, 0]
@@ -62,31 +68,31 @@ function RoomLayer({
       ? [0, 1, 1]
       : [0, 1, 1, 0];
 
-  // Continuous forward dolly-in zoom through dead-center doorways
+  // Continuous forward camera zoom directed toward each frame's real doorway/next zone (`chapter.origin`)
   const scaleInput = isFirst
-    ? [0, 0.24]
+    ? [0, STEP * 1.1]
     : isLast
-      ? [center - 0.18, 1]
-      : [center - 0.18, center, center + 0.22];
+      ? [center - STEP * 0.95, 1]
+      : [center - STEP * 0.95, center, center + STEP * 1.1];
 
   const scaleOutput = isFirst
-    ? [1, 2.05]
+    ? [1, 1.52]
     : isLast
-      ? [0.86, 1.08]
-      : [0.86, 1.05, 2.1];
+      ? [0.94, 1.08]
+      : [0.94, 1.05, 1.58];
 
-  // Subtle brightness bloom as you step through each bright threshold
+  // Subtle ambient light breathing matching stepping into warm interior light
   const brightnessInput = isFirst
-    ? [0, 0.14, 0.23]
+    ? [0, STEP * 0.5, STEP * 1.05]
     : isLast
-      ? [center - 0.17, center, 1]
-      : [center - 0.17, center, center + 0.19];
+      ? [center - STEP * 0.92, center, 1]
+      : [center - STEP * 0.92, center, center + STEP * 1.05];
 
   const brightnessOutput = isFirst
-    ? [1, 1.08, 1.2]
+    ? [1, 1.03, 1.08]
     : isLast
-      ? [0.85, 1, 1.02]
-      : [0.82, 1, 1.18];
+      ? [0.92, 1, 1.02]
+      : [0.92, 1, 1.06];
 
   const opacity = useTransform(progress, opacityInput, opacityOutput);
   const scale = useTransform(progress, scaleInput, scaleOutput);
@@ -95,10 +101,15 @@ function RoomLayer({
 
   // Synchronized editorial text layer for each room
   const textOpacityInput = isFirst
-    ? [0, 0.07, 0.13]
+    ? [0, STEP * 0.35, STEP * 0.72]
     : isLast
-      ? [center - 0.09, center - 0.01, 1]
-      : [center - 0.09, center - 0.02, center + 0.05, center + 0.12];
+      ? [center - STEP * 0.45, center - STEP * 0.05, 1]
+      : [
+          center - STEP * 0.48,
+          center - STEP * 0.12,
+          center + STEP * 0.25,
+          center + STEP * 0.62,
+        ];
 
   const textOpacityOutput = isFirst
     ? [1, 1, 0]
@@ -107,16 +118,12 @@ function RoomLayer({
       : [0, 1, 1, 0];
 
   const textYInput = isFirst
-    ? [0, 0.13]
+    ? [0, STEP * 0.72]
     : isLast
-      ? [center - 0.09, center]
-      : [center - 0.09, center, center + 0.12];
+      ? [center - STEP * 0.45, center]
+      : [center - STEP * 0.48, center, center + STEP * 0.62];
 
-  const textYOutput = isFirst
-    ? [0, -48]
-    : isLast
-      ? [44, 0]
-      : [44, 0, -40];
+  const textYOutput = isFirst ? [0, -40] : isLast ? [36, 0] : [36, 0, -32];
 
   const textOpacity = useTransform(progress, textOpacityInput, textOpacityOutput);
   const textY = useTransform(progress, textYInput, textYOutput);
@@ -124,15 +131,18 @@ function RoomLayer({
     v > 0.45 ? "auto" : "none"
   );
 
+  // Place plaque opposite the camera zoom target so the doorway you're walking into stays 100% open
+  const alignRight = chapter.origin.startsWith("2") || chapter.origin.startsWith("3");
+
   return (
     <>
-      {/* Full-bleed Camera Image Layer */}
+      {/* Full-bleed Continuous Camera Layer */}
       <motion.div
         style={{
           opacity,
           scale,
           filter,
-          transformOrigin: "50% 52%",
+          transformOrigin: chapter.origin,
           zIndex: TOTAL - index,
         }}
         className="pointer-events-none absolute inset-0 will-change-transform"
@@ -155,8 +165,8 @@ function RoomLayer({
           pointerEvents: textPointerEvents,
           zIndex: 30,
         }}
-        className={`absolute inset-x-0 bottom-0 mx-auto w-full max-w-7xl px-6 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24 ${
-          isFirst ? "flex flex-col items-start justify-end" : ""
+        className={`absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-7xl px-6 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24 ${
+          alignRight && !isFirst ? "justify-end" : "justify-start"
         }`}
       >
         {isFirst ? (
@@ -217,7 +227,7 @@ function RoomLayer({
             </motion.div>
           </div>
         ) : (
-          /* Floating Glass Architectural Plaque (Keeps Center Doorway Unobstructed!) */
+          /* Floating Translucent Editorial Plaque — positioned clear of travel doorway */
           <div className="max-w-md rounded-2xl border border-gold/30 bg-[#141311]/72 p-6 text-on-dark shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-md sm:max-w-lg sm:p-8">
             <div className="flex items-center justify-between gap-4">
               <span className="eyebrow-label text-gold-soft">
@@ -288,9 +298,10 @@ function RoomLayer({
 }
 
 /**
- * Full-screen continuous scroll-driven "Walk Into The House" architectural journey.
- * Uses GPU-accelerated transform/opacity cross-zooming across 6 aligned one-point
- * symmetry frames so scrolling literally guides visitors from outside into every room.
+ * Full-screen continuous single-house scroll walkthrough.
+ * All 7 frames are chain-generated from one another so scrolling glides smoothly
+ * from outside the villa, through the pivot door, across the living room and
+ * kitchen, and right out the sliding glass doors to the twilight pool terrace.
  */
 export function HouseWalkthrough() {
   const containerRef = useRef<HTMLElement>(null);
@@ -303,9 +314,9 @@ export function HouseWalkthrough() {
     offset: ["start start", "end end"],
   });
 
-  // Cinema steadicam smoothing so wheel scrolls glide effortlessly
+  // Silky cinema steadicam damping across mouse wheel & trackpad scrolls
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 72,
+    stiffness: 68,
     damping: 22,
     mass: 0.45,
     restDelta: 0.0005,
@@ -319,7 +330,7 @@ export function HouseWalkthrough() {
     setActiveIndex(idx);
   });
 
-  // Preload all 6 images aggressively for stutter-free scrolling
+  // Preload all 7 frames immediately for stutter-free playback
   useEffect(() => {
     CHAPTERS.forEach((chapter) => {
       const img = new window.Image();
@@ -336,12 +347,11 @@ export function HouseWalkthrough() {
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
-  // Frame smoothly opens from cinema window to full-bleed immersion on scroll start
-  const frameInset = useTransform(smoothProgress, [0, 0.08], [16, 0]);
-  const frameRadius = useTransform(smoothProgress, [0, 0.08], [24, 0]);
+  // Cinema frame opens seamlessly into full-bleed immersion on scroll start
+  const frameInset = useTransform(smoothProgress, [0, 0.06], [14, 0]);
+  const frameRadius = useTransform(smoothProgress, [0, 0.06], [22, 0]);
   const progressScaleX = useTransform(smoothProgress, [0, 1], [0, 1]);
 
-  // Accessible static editorial stack for users preferring reduced motion
   if (prefersReduced) {
     return (
       <section aria-label="Architectural House Tour" className="bg-dark text-on-dark">
@@ -378,12 +388,11 @@ export function HouseWalkthrough() {
     <section
       ref={containerRef}
       id="walkthrough"
-      aria-label="Interactive architectural walkthrough — scroll to enter the house"
-      className="relative h-[620vh] w-full bg-dark"
+      aria-label="Continuous scroll walkthrough inside the residence"
+      className="relative h-[720vh] w-full bg-dark"
     >
       {/* Sticky Full-Screen Cinema Viewport */}
       <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden bg-dark">
-        {/* Expanding Architectural Frame */}
         <motion.div
           style={{
             top: frameInset,
@@ -394,7 +403,7 @@ export function HouseWalkthrough() {
           }}
           className="absolute overflow-hidden bg-dark shadow-[0_30px_90px_rgba(0,0,0,0.65)]"
         >
-          {/* All 6 Continuous Zooming Rooms */}
+          {/* All 7 Chained One-Take Camera Frames */}
           {CHAPTERS.map((chapter, idx) => (
             <RoomLayer
               key={chapter.id}
@@ -404,14 +413,14 @@ export function HouseWalkthrough() {
             />
           ))}
 
-          {/* Editorial Vignette Scrims (Preserves Bright Glowing Doorway Center!) */}
+          {/* Editorial Vignette Scrims */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#0E0D0B]/88 via-transparent to-[#0E0D0B]/58"
+            className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-[#0E0D0B]/85 via-transparent to-[#0E0D0B]/55"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(ellipse_at_center,transparent_36%,rgba(14,13,11,0.52)_100%)]"
+            className="pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(14,13,11,0.48)_100%)]"
           />
 
           {/* Top Gold Hairline Scroll Progress Bar */}
@@ -435,10 +444,10 @@ export function HouseWalkthrough() {
             className="pointer-events-none absolute right-6 top-24 z-30 hidden h-6 w-6 border-r border-t border-gold-soft/45 sm:block"
           />
 
-          {/* Right-Side Interactive Room Rail (Desktop) */}
+          {/* Right-Side Interactive Room Rail */}
           <nav
-            aria-label="House walkthrough rooms"
-            className="absolute right-6 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-4 md:flex lg:right-10"
+            aria-label="Walkthrough rooms"
+            className="absolute right-6 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-3.5 md:flex lg:right-10"
           >
             {CHAPTERS.map((chapter, idx) => {
               const isActive = idx === activeIndex;
@@ -447,7 +456,7 @@ export function HouseWalkthrough() {
                   key={chapter.id}
                   type="button"
                   onClick={() => jumpToRoom(idx)}
-                  aria-label={`Jump to room ${chapter.number}: ${chapter.navLabel}`}
+                  aria-label={`Jump to ${chapter.number} ${chapter.navLabel}`}
                   className="group flex cursor-pointer items-center gap-3 text-right"
                 >
                   <span
@@ -462,7 +471,7 @@ export function HouseWalkthrough() {
                   <span
                     className={`block rounded-full transition-all duration-300 ${
                       isActive
-                        ? "h-2.5 w-2.5 bg-gold shadow-[0_0_12px_rgba(184,149,88,0.8)]"
+                        ? "h-2.5 w-2.5 bg-gold shadow-[0_0_12px_rgba(184,149,88,0.85)]"
                         : "h-1.5 w-1.5 bg-white/40 group-hover:bg-gold-soft"
                     }`}
                   />
@@ -471,10 +480,10 @@ export function HouseWalkthrough() {
             })}
           </nav>
 
-          {/* Bottom-Right Live Depth Meter */}
+          {/* Live Depth Readout (Desktop) */}
           <div
             aria-live="polite"
-            className="pointer-events-none absolute bottom-6 right-6 z-40 hidden items-center gap-3 rounded-full border border-white/15 bg-[#141311]/70 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-on-dark/90 backdrop-blur-md sm:flex lg:bottom-8 lg:right-10"
+            className="pointer-events-none absolute bottom-6 right-6 z-40 hidden items-center gap-3 rounded-full border border-white/15 bg-[#141311]/72 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-on-dark/90 backdrop-blur-md sm:flex lg:bottom-8 lg:right-10"
           >
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />
             <span className="tabular-nums text-gold-soft">
@@ -485,8 +494,10 @@ export function HouseWalkthrough() {
           </div>
 
           {/* Mobile Compact Room Indicator */}
-          <div className="pointer-events-none absolute bottom-4 right-5 z-40 flex items-center gap-2 rounded-full border border-white/15 bg-[#141311]/75 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-gold-soft backdrop-blur-md sm:hidden">
-            <span className="tabular-nums">{String(depthMeters).padStart(2, "0")}m</span>
+          <div className="pointer-events-none absolute bottom-4 left-5 z-40 flex items-center gap-2 rounded-full border border-white/15 bg-[#141311]/75 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-gold-soft backdrop-blur-md sm:hidden">
+            <span className="tabular-nums">
+              {String(depthMeters).padStart(2, "0")}m
+            </span>
             <span>&middot;</span>
             <span className="text-on-dark">{CHAPTERS[activeIndex].navLabel}</span>
           </div>
