@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--site-bg);
+  --color-surface: var(--site-surface);
+  --color-beige: var(--site-beige);
+  --color-border: var(--site-border);
+  --color-charcoal: var(--site-charcoal);
+  --color-muted: var(--site-muted);
+  --color-dark: var(--site-dark);
+  --color-dark-surface: var(--site-dark-surface);
+  --color-dark-border: var(--site-dark-border);
+  --color-dark-muted: var(--site-dark-muted);
+  --color-gold: var(--site-gold);
+  --color-gold-hover: var(--site-gold-hover);
+  --color-gold-text: var(--site-gold-text);
+  --color-gold-soft: var(--site-gold-soft);
+  --color-on-dark: var(--site-on-dark);
+
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --site-bg: #faf8f4;
+  --site-surface: #f2ede5;
+  --site-beige: #e6ddd0;
+  --site-border: #d8cec0;
+  --site-charcoal: #1c1b19;
+  --site-muted: #5c564e;
+  --site-dark: #161513;
+  --site-dark-surface: #201e1b;
+  --site-dark-border: #34302b;
+  --site-dark-muted: #b7aea1;
+  --site-gold: #b89558;
+  --site-gold-hover: #c9a86c;
+  --site-gold-text: #836532;
+  --site-gold-soft: #dfc99d;
+  --site-on-dark: #f7f3ec;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--site-bg);
+  color: var(--site-charcoal);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+body {
+  background-color: var(--site-bg);
+  color: var(--site-charcoal);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--site-gold);
+  color: var(--site-on-dark);
+}
+
+/* Subtle luxury focus ring for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--site-gold);
+  outline-offset: 3px;
+}
+
+/* Editorial thin eyebrow rule */
+.eyebrow-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.eyebrow-label::before {
+  content: "";
+  display: inline-block;
+  width: 2rem;
+  height: 1px;
+  background-color: var(--site-gold);
+  flex-shrink: 0;
+}
+
+/* Hide scrollbars cleanly where used */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
