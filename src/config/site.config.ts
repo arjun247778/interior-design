@@ -110,7 +110,7 @@ export const siteConfig = {
   },
 
   seo: {
-    siteUrl: "https://ateliersolene.example.com",
+    siteUrl: "https://interior-design.ag247778.workers.dev",
     title: "Atelier Solène — Bespoke Luxury Interior Design Studio",
     titleTemplate: "%s | Atelier Solène",
     description:
@@ -187,6 +187,108 @@ export const siteConfig = {
       "Bespoke Residential",
       "Turnkey Delivery",
       "Architectural Millwork",
+    ],
+  },
+
+  /**
+   * Scroll-driven "Walk Into The House" cinematic experience.
+   * All 6 frames share an exact centered one-point symmetry perspective so
+   * scrolling smoothly dollies straight through each doorway.
+   */
+  walkthrough: {
+    totalDepthMeters: 48,
+    scrollCue: "Scroll to step inside",
+    chapters: [
+      {
+        id: "entrance",
+        number: "01",
+        navLabel: "Entrance",
+        eyebrow: "Chapter 01 · Arrival · London & Milan",
+        title: "Spaces Shaped With Quiet Permanence",
+        description:
+          "Scroll slowly to step through the pivot doorway and walk room by room inside our signature architectural residence.",
+        materials: ["Limestone Facade", "Bronze Pivot Door", "Olive Courtyard"],
+        image: "/images/journey-01-exterior.jpg",
+        alt: "Twilight exterior approach looking straight into the open luxury villa doorway",
+        depthLabel: "00m · Exterior",
+        ctaLabel: "Book a Free Consultation",
+        ctaHref: "/#contact",
+      },
+      {
+        id: "foyer",
+        number: "02",
+        navLabel: "Foyer",
+        eyebrow: "Chapter 02 · Threshold",
+        title: "The Limestone Foyer",
+        description:
+          "Hand-trowelled limewash arches and concealed brass coves draw morning light deep into the heart of the home.",
+        materials: ["Mineral Limewash", "European Oak", "Travertine Consoles"],
+        image: "/images/journey-02-foyer.jpg",
+        alt: "Grand double-height limestone archway foyer leading straight toward the sunlit living salon",
+        depthLabel: "09m · Entry Hall",
+        ctaLabel: "Explore Living Works",
+        ctaHref: "/#projects",
+      },
+      {
+        id: "living",
+        number: "03",
+        navLabel: "Living",
+        eyebrow: "Chapter 03 · Gathering",
+        title: "The Linen Salon",
+        description:
+          "Symmetrical Belgian linen seating frames a monolithic travertine hearth, keeping sightlines completely clear toward the kitchen beyond.",
+        materials: ["Belgian Bouclé", "Honed Travertine", "Unlacquered Brass"],
+        image: "/images/journey-03-living.jpg",
+        alt: "Warm beige minimalist living room salon framing the glowing marble kitchen ahead",
+        depthLabel: "20m · Main Salon",
+        ctaLabel: "View Belgravia Salon",
+        ctaHref: "/projects/belgravia-limestone-salon",
+      },
+      {
+        id: "kitchen",
+        number: "04",
+        navLabel: "Kitchen",
+        eyebrow: "Chapter 04 · Craft",
+        title: "Calacatta & Walnut Kitchen",
+        description:
+          "Fluted walnut joinery conceals utility walls behind pocket doors, anchored by a sculptural marble island lit with warm brass pendants.",
+        materials: ["Calacatta Marble", "Fluted Walnut", "Aged Brass"],
+        image: "/images/journey-04-kitchen.jpg",
+        alt: "Minimalist luxury marble island kitchen flanked by fluted walnut cabinetry opening to bedroom",
+        depthLabel: "30m · Culinary Core",
+        ctaLabel: "View Kitchen Project",
+        ctaHref: "/projects/marylebone-travertine-kitchen",
+      },
+      {
+        id: "suite",
+        number: "05",
+        navLabel: "Suite",
+        eyebrow: "Chapter 05 · Stillness",
+        title: "The Quiet Sanctuary Suite",
+        description:
+          "Acoustic softness, alabaster evening sconces, and sheer ivory drapery open seamlessly onto the private twilight terrace.",
+        materials: ["Sand Linen", "Alabaster Sconces", "Wool Carpet"],
+        image: "/images/journey-05-sanctuary.jpg",
+        alt: "Serene warm beige luxury bedroom suite opening onto a twilight reflecting pool",
+        depthLabel: "39m · Primary Suite",
+        ctaLabel: "View Bedroom Suite",
+        ctaHref: "/projects/kensington-linen-suite",
+      },
+      {
+        id: "courtyard",
+        number: "06",
+        navLabel: "Courtyard",
+        eyebrow: "Chapter 06 · Resolution",
+        title: "Designed From Threshold To Garden",
+        description:
+          "Every proportion, stone vein, and lighting circuit works together as one calm, cohesive sanctuary — crafted turnkey for enduring living.",
+        materials: ["Travertine Terrace", "Mirror Pool", "Architectural Light"],
+        image: "/images/journey-06-courtyard.jpg",
+        alt: "Tranquil twilight courtyard reflecting pool flanked by illuminated olive trees",
+        depthLabel: "48m · Courtyard",
+        ctaLabel: "Book a Free Consultation",
+        ctaHref: "/#contact",
+      },
     ],
   },
 

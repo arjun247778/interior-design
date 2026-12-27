@@ -16,16 +16,28 @@ export function Navbar() {
   const prefersReduced = useReducedMotion();
 
   const [scrolled, setScrolled] = useState(false);
+  const [overWalkthrough, setOverWalkthrough] = useState(isHome);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 48);
+      if (isHome) {
+        const walkthroughEl = document.getElementById("walkthrough");
+        if (walkthroughEl) {
+          const rect = walkthroughEl.getBoundingClientRect();
+          setOverWalkthrough(rect.bottom > 80);
+        } else {
+          setOverWalkthrough(window.scrollY < window.innerHeight * 0.9);
+        }
+      } else {
+        setOverWalkthrough(false);
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -42,18 +54,20 @@ export function Navbar() {
     };
   }, [mobileOpen]);
 
-  // Over hero at top of homepage -> light text over dark overlay
-  const useLightText = isHome && !scrolled && !mobileOpen;
+  // Over dark cinema walkthrough -> light ivory text; over light content sections -> dark charcoal text
+  const useLightText = isHome && overWalkthrough && !mobileOpen;
 
   return (
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
           scrolled
-            ? "border-b border-border/80 bg-background/85 py-3.5 shadow-[0_8px_32px_rgba(28,27,25,0.06)] backdrop-blur-md"
+            ? useLightText
+              ? "border-b border-white/10 bg-[#12110F]/65 py-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.28)] backdrop-blur-md"
+              : "border-b border-border/80 bg-background/88 py-3.5 shadow-[0_8px_32px_rgba(28,27,25,0.06)] backdrop-blur-md"
             : isHome
               ? "border-b border-white/10 bg-transparent py-5"
-              : "border-b border-border/60 bg-background/85 py-4 backdrop-blur-md"
+              : "border-b border-border/60 bg-background/88 py-4 backdrop-blur-md"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">

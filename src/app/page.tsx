@@ -1,4 +1,4 @@
-import { Hero } from "@/components/sections/Hero";
+import { HouseWalkthrough } from "@/components/sections/HouseWalkthrough";
 import { StatsStrip } from "@/components/sections/StatsStrip";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { ServicesSection } from "@/components/sections/ServicesSection";
@@ -12,7 +12,7 @@ import { ContactSection } from "@/components/sections/ContactSection";
 export default function HomePage() {
   return (
     <>
-      <Hero />
+      <HouseWalkthrough />
       <StatsStrip />
       <ProjectsSection />
       <ServicesSection />
