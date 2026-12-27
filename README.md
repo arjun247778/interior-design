@@ -75,6 +75,20 @@ Edit `siteConfig.seo` (`siteUrl`, `title`, `description`, `keywords`, `ogImage`)
 4. Click **Deploy**.
 5. Once live, update `siteConfig.seo.siteUrl` in `src/config/site.config.ts` to your production domain so Open Graph links and `/sitemap.xml` use the correct URL.
 
+## Deploying to Cloudflare Pages
+
+This project is pre-configured for static export (`output: "export"` in `next.config.ts`), which builds directly into `out/`:
+
+1. Go to **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**.
+2. Select your GitHub repository (`arjun247778/interior-design`).
+3. Use these build settings:
+   - **Framework preset:** `Next.js (Static HTML Export)` (or `None`)
+   - **Build command:** `npm run build`
+   - **Build output directory:** `out`
+   - **Environment variable (optional):** `NODE_VERSION` = `20`
+4. Click **Save and Deploy**.
+5. Once live, update `siteConfig.seo.siteUrl` in `src/config/site.config.ts` to your `*.pages.dev` or custom domain and push again.
+
 ---
 
 ## Project Structure
